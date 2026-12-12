@@ -9,6 +9,8 @@ once during upgrade, but it affected me so I've included it.
 tl;dr Patches memory creation to include assets shared with user via partner sharing.
 */
 
+console.log('[immich-partner-memories-patch] Applying patch...')
+
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -89,9 +91,9 @@ if (!memoryPatched) {
 
   // Write out the updates.
   await writeFile(memoryPath, memory);
-  console.log('[immich-partner-memories] Restored partner-shared memories.');
+  console.log('[immich-partner-memories-patch] Patch applied succesfully (memories).');
 } else {
-  console.log('[immich-partner-memories] Memory patch already applied.');
+  console.log('[immich-partner-memories-patch] Patch already applied (memories).');
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -117,10 +119,10 @@ if (migration.includes('DELETE FROM memory_asset')) {
   );
 
   await writeFile(migrationPath, migration);
-  console.log('[immich-partner-memories] Disabled destructive memory-assets migration.');
+  console.log('[immich-partner-memories-patch] Patch applied successfully (db migration).');
 } else if (migration.includes('export async function up(db) {}')) {
-  console.log('[immich-partner-memories] Migration already disabled.');
+  console.log('[immich-partner-memories-patch] Patch already applied (db migration).');
 } else {
-  throw new Error('Migration contents are unexpected; refusing to start.');
+  throw new Error('DB migration contents are unexpected; refusing to start.');
 }
 
