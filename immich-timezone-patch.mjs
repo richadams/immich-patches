@@ -1,6 +1,6 @@
 /*
 This patch fixes the regression from https://github.com/immich-app/immich/pull/23561 whereby the
-default timezone was hardcoded to UTC and no longer respets the TZ environment variable. The patch
+default timezone was hardcoded to UTC and no longer respects the TZ environment variable. The patch
 makes Immich fallback to local time again.
 
 tl;dr Patches the metadata service to fallback to local time instead of UTC.
