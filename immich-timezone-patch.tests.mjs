@@ -39,6 +39,52 @@ const { MetadataService } = await import(
 );
 
 //////////////////////////////////////////////////////////////////////////////////////////
+// Sanity check to make sure the files contain the expected patched code.
+// This does NOT validate they actually work, just that they are there.
+
+const metadataSource = await readFile(metadataPath, 'utf8');
+const timezoneAssignment = "timeZone = `UTC${dateTimeOriginal.toFormat('ZZ')}`;\n";
+
+// Verify the inferred container timezone offset is recorded.
+assert.equal(
+  metadataSource.split(timezoneAssignment).length - 1,
+  1,
+  'Expected exactly one container timezone assignment.',
+);
+
+// Verify timezone-less EXIF dates are no longer forcibly converted to UTC.
+const utcCoercionPattern =
+  /if\s*\(dateTimeOriginal\s*&&\s*!dateTime\?\.hasZone\)\s*\{\s*dateTimeOriginal\s*=\s*dateTimeOriginal\.setZone\(['"]UTC['"],\s*\{\s*keepLocalTime:\s*true\s*\}\);\s*\}/g;
+
+assert.equal(
+  (metadataSource.match(utcCoercionPattern) ?? []).length,
+  0,
+  'Original UTC coercion of timezone-less EXIF dates is still present.',
+);
+
+// Verify the original timezone alignment no longer overrides the inferred timezone.
+const originalAlignmentPattern =
+  /dateTimeOriginal\s*=\s*dateTimeOriginal\?\.setZone\(timeZone\s*\?\?\s*(['"])UTC\1\);?/g;
+
+assert.equal(
+  (metadataSource.match(originalAlignmentPattern) ?? []).length,
+  0,
+  'Original timezone alignment is still present.',
+);
+
+// Verify the timezone assignment appears immediately before the local date-time log.
+const insertionPattern =
+  /^[ \t]*timeZone = `UTC\$\{dateTimeOriginal\.toFormat\('ZZ'\)\}`;\r?\n[ \t]*this\.logger\.verbose\(`Found local date time \$\{localDateTime\.toISO\(\)\} for asset \$\{asset\.id\}: \$\{asset\.originalPath\}`\);/gm;
+
+assert.equal(
+  (metadataSource.match(insertionPattern) ?? []).length,
+  1,
+  'Timezone assignment is not immediately before the expected date-time log.',
+);
+
+console.log('[immich-timezone-patch-tests] File content tests PASSED.');
+
+//////////////////////////////////////////////////////////////////////////////////////////
 // Validate the actual code paths.
 
 // Mock data to use for the MetadataService getDates call.

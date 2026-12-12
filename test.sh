@@ -9,5 +9,5 @@ docker run --rm \
   -c '
     set -eu
     node /patches/timezone.mjs
-    node /patches/timezone.tests.mjs
+    NODE_NO_WARNINGS=1 node /patches/timezone.tests.mjs
   '
