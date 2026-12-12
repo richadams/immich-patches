@@ -27,3 +27,51 @@ This adds back the partner memories feature, whereby assets you can view via par
 ## Testing
 
 Tests are included for each patch (see the `test.sh` files), but **they're  tested against server version 3.4.2 only.** There are zero guarantees they'll work in other versions.
+
+## Usage
+
+This is if you want all the patches. If you only care about specific ones, look at the README for the patch you want to see more streamlined instructions.
+
+1. Clone this repo to a `patches` directory in the same place you keep your `docker-compose.yml` file. It should look like this,
+
+```text
+├── docker-compose.yml
+├── library
+│   ├── encoded-video
+│   ├── ...etc...
+│   └── upload
+├── patches
+│   ├── partner-memories
+│   └── timezone
+└── postgres
+```
+
+2. Edit your `docker-compose.yml` to mount the `patches` path and call the specific patch(es) you want in a custom `entrypoint` section.
+
+```yaml
+  immich-server:
+    container_name: immich_server
+    working_dir: /usr/src/app
+    volumes:
+      # ...existing volumes...
+      - ./patches:/patches:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        echo "Applying patches..."
+        node /patches/timezone/immich-timezone-patch.mjs
+        node /patches/partner-memories/immich-partner-memories-patch.mjs
+        echo "Starting Immich..."
+        exec start.sh "$@"
+      - --
+    env_file:
+    # ... etc
+```
+
+3. Apply the changes and you're all done.
+
+```bash
+docker compose up -d
+```

@@ -11,7 +11,7 @@ WARNING: This patch will re-introduce the mobile sync bug! I am OK with that, yo
 
 ## Usage
 
-Update your `docker-compose.yml` to mount the patch file, then call it in an `entrypoint`.
+Update your `docker-compose.yml` to mount the patch file and call it in an `entrypoint`.
 
 ```yaml
   immich-server:
@@ -33,6 +33,8 @@ Update your `docker-compose.yml` to mount the patch file, then call it in an `en
     env_file:
     # ... rest of your normal compose file, etc.
 ```
+
+Then apply the changes with `docker compose up -d`.
 
 ## Testing
 
