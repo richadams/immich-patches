@@ -7,7 +7,8 @@ This patch adds back partner memories.
 
 Immich removed the feature that showed memories for partner shared assets, as it caused a bug in mobile syncing. I don't use mobile syncing, but do heavily rely on partner sharing, so I wanted the feature back.
 
-WARNING: This patch will re-introduce the mobile sync bug! I am OK with that, you might not be. Consider ye warned.
+> [!WARNING]
+> This patch will re-introduce the mobile sync bug! I am OK with that, you might not be. Consider ye warned.
 
 ## Usage
 

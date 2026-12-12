@@ -4,7 +4,8 @@ These are some custom patches for Immich to add back features that were removed,
 
 I didn't want to deal with maintaining my own fork or relying on non-official images from others. I went down the route of adding scripts and putting them into my `docker-compose.yml` with a custom `entrypoint` instead. An idea I shamelessly stole from [this comment](https://github.com/immich-app/immich/discussions/11777#discussioncomment-15569820).
 
-⚠️ These are provided as-is. They worked for me, they might not for you. Consider ye warned.
+> [!WARNING]
+> These are provided as-is. They worked for me, they might not for you. Consider ye warned.
 
 ## Patches
 
@@ -22,7 +23,8 @@ See [partner-memories](partner-memories).
 
 This adds back the partner memories feature, whereby assets you can view via partner sharing will also appear in your memories. This was a core feature for my family, so something I wanted to keep.
 
-⚠️ This feature was removed by the Immich devs because it caused a mobile sync bug. The patch will re-introduce that bug! I am OK with that, you might not be.
+> [!WARNING]
+> This feature was removed by the Immich devs because it caused a mobile sync bug. The patch will re-introduce that bug! I am OK with that, you might not be.
 
 ## Testing
 
