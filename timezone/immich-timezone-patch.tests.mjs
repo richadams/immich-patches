@@ -175,7 +175,6 @@ const serverTimezones = [
 for (const serverTimezone of serverTimezones) {
   // Change the actual server timezone.
   process.env.TZ = serverTimezone;
-  console.log(`[immich-timezone-patch-tests] Testing with TZ=${serverTimezone}`);
 
   // Explicit timezone metadata must override the server timezone.
   for (const test of explicitTimezoneTests) {

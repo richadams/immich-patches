@@ -9,7 +9,7 @@ Immich previously allowed setting the `TZ` environment variable to specify the d
 
 ## Usage
 
-Update your `docker-compose.yml` to mount the patch, then call it in an `entrypoint`.
+Update your `docker-compose.yml` to mount the patch file, then call it in an `entrypoint`.
 
 ```yaml
   immich-server:
@@ -17,14 +17,14 @@ Update your `docker-compose.yml` to mount the patch, then call it in an `entrypo
     working_dir: /usr/src/app
     volumes:
       # ...existing volumes...
-      - ./timezone/immich-timezone-patch.mjs:/patches/immich-timezone-patch.mjs:ro
+      - ./immich-timezone-patch.mjs:/patches/timezone/immich-timezone-patch.mjs:ro
     entrypoint:
       - /bin/sh
       - -c
       - |
         set -eu
         echo "Applying patches..."
-        node /patches/immich-timezone-patch.mjs
+        node /patches/timezone/immich-timezone-patch.mjs
         echo "Starting Immich..."
         exec start.sh "$@"
       - --

@@ -11,7 +11,7 @@ WARNING: This patch will re-introduce the mobile sync bug! I am OK with that, yo
 
 ## Usage
 
-Update your `docker-compose.yml` to mount the patch, then call it in an `entrypoint`.
+Update your `docker-compose.yml` to mount the patch file, then call it in an `entrypoint`.
 
 ```yaml
   immich-server:
@@ -19,14 +19,14 @@ Update your `docker-compose.yml` to mount the patch, then call it in an `entrypo
     working_dir: /usr/src/app
     volumes:
       # ...existing volumes...
-      - ./partner-memories/immich-partner-memories-patch.mjs:/patches/immich-partner-memories-patch.mjs:ro
+      - ./immich-partner-memories-patch.mjs:/patches/partner-memories/immich-partner-memories-patch.mjs:ro
     entrypoint:
       - /bin/sh
       - -c
       - |
         set -eu
         echo "Applying patches..."
-        node /patches/immich-partner-memories-patch.mjs
+        node /patches/partner-memories/immich-partner-memories-patch.mjs
         echo "Starting Immich..."
         exec start.sh "$@"
       - --
