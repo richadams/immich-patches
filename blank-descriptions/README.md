@@ -1,10 +1,8 @@
 # Immich Blank Descriptions Patch
 
-This patch makes it so that embedded descriptions that are just all spaces don't override sidecar descriptions.
+This patch makes it so that an embedded description of just whitespace characters doesn't override one from an XMP sidecar that has actual content.
 
 My Sony a7 camera embeds an `ImageDescription` of 31 blank spaces into EXIF metadata (why?!?!). When I add descriptions in my photo management tool, it does so in an XMP sidecar. Immich ends up showing a blank description in this scenario, rather than the value from the sidecar.
-
-This patch changes it so that a description of just whitespace doesn't override one that has actual content.
 
 ## What?
 
