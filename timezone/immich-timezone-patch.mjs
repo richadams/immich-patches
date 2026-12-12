@@ -36,8 +36,9 @@ const dateLogAnchor =
   /(^[ \t]*)this\.logger\.verbose\(`Found local date time \$\{localDateTime\.toISO\(\)\} for asset \$\{asset\.id\}: \$\{asset\.originalPath\}`\);/gm;
 
 // Store the timezone offset inferred from the container's local timezone.
+// But only if it doesn't already have an assignment.
 const timezoneAssignment =
-  "timeZone = `UTC${dateTimeOriginal.toFormat('ZZ')}`;";
+  "timeZone ??= `UTC${dateTimeOriginal.toFormat('ZZ')}`;";
 
 // Detect if the patch is already applied and verify it's correct.
 if (metadata.includes(timezoneAssignment)) {

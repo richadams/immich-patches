@@ -43,7 +43,7 @@ const { MetadataService } = await import(
 // This does NOT validate they actually work, just that they are there.
 
 const metadataSource = await readFile(metadataPath, 'utf8');
-const timezoneAssignment = "timeZone = `UTC${dateTimeOriginal.toFormat('ZZ')}`;\n";
+const timezoneAssignment = "timeZone ??= `UTC${dateTimeOriginal.toFormat('ZZ')}`;\n";
 
 // Verify the inferred container timezone offset is recorded.
 assert.equal(
@@ -74,7 +74,7 @@ assert.equal(
 
 // Verify the timezone assignment appears immediately before the local date-time log.
 const insertionPattern =
-  /^[ \t]*timeZone = `UTC\$\{dateTimeOriginal\.toFormat\('ZZ'\)\}`;\r?\n[ \t]*this\.logger\.verbose\(`Found local date time \$\{localDateTime\.toISO\(\)\} for asset \$\{asset\.id\}: \$\{asset\.originalPath\}`\);/gm;
+  /^[ \t]*timeZone \?\?= `UTC\$\{dateTimeOriginal\.toFormat\('ZZ'\)\}`;\r?\n[ \t]*this\.logger\.verbose\(`Found local date time \$\{localDateTime\.toISO\(\)\} for asset \$\{asset\.id\}: \$\{asset\.originalPath\}`\);/gm;
 
 assert.equal(
   (metadataSource.match(insertionPattern) ?? []).length,
@@ -136,7 +136,7 @@ const explicitTimezoneTests = [
     exif: '2025:01:15 12:30:00Z',
     expectedOffset: 0,
     expectedInstant: '2025-01-15T12:30:00.000Z',
-    expectedTimezone: 'UTC+00:00',
+    expectedTimezone: 'UTC+0',
   },
   {
     name: 'photo_with_utc_plus_5_30',
