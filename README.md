@@ -7,6 +7,8 @@ _These are some custom patches for Immich to add back features that were removed
 
 I didn't want to deal with maintaining my own fork so I went down the route of adding scripts into my `docker-compose.yml` with a custom `entrypoint` instead. An idea I shamelessly stole from [this comment](https://github.com/immich-app/immich/discussions/11777#discussioncomment-15569820).
 
+These are specific to how I use Immich, but I figured other folks might find them useful. If nothing else, it's a decent example of how to patch in a relatively safe way for folks who want to patch other things.
+
 ## Patches
 
 All the patches are idempotent (if you run them multiple times, it shouldn't cause issues), and will bail out if something isn't right (to avoid starting up in an unexpected state).
@@ -31,6 +33,12 @@ This adds back the partner memories feature, whereby assets you can view via par
 See [blank-descriptions](blank-descriptions).
 
 This makes it so that am embedded EXIF description of just whitespace characters doesn't override a decription from an XMP sidecar, something I was encountering with photos from my Sony a7 camera.
+
+### Hidden People Memories Patch
+
+See [hidden-person-memories](hidden-person-memories).
+
+This reverts the change which removed photos containing hidden people from memories. I hide people just to declutter the UI, not because I don't want to see photos with them in.
 
 ## Testing
 
@@ -72,6 +80,7 @@ This is if you want all the patches. If you only care about specific ones, look 
         node /patches/default-timezone/immich-default-timezone-patch.mjs
         node /patches/partner-memories/immich-partner-memories-patch.mjs
         node /patches/blank-descriptions/immich-blank-descriptions-patch.mjs
+        node /patches/hidden-person-memories/immich-hidden-person-memories-patch.mjs
         echo "Starting Immich..."
         exec start.sh "$@"
       - --
