@@ -40,6 +40,15 @@ See [hidden-person-memories](hidden-person-memories).
 
 This reverts the change which removed photos containing hidden people from memories. I hide people just to declutter the UI, not because I don't want to see photos with them in.
 
+### Symlinks Patch
+
+See [symlinks](symlinks).
+
+This reverts the change which removed symlink following support. I use symlinks in my external libraries, so wanted to add back support.
+
+> [!WARNING]
+> This patch will re-introduce the [security issue](https://github.com/immich-app/immich/security/advisories/GHSA-wp5v-5wj6-j2fh) that caused support to be removed in the first place. Make sure you are very OK with that before applying.
+
 ## Testing
 
 Tests are included for each patch (see the `test.sh` files), but **they're  tested against server version 3.4.2 only.** There are zero guarantees they'll work in other versions.
@@ -81,6 +90,7 @@ This is if you want all the patches. If you only care about specific ones, look 
         node /patches/partner-memories/immich-partner-memories-patch.mjs
         node /patches/blank-descriptions/immich-blank-descriptions-patch.mjs
         node /patches/hidden-person-memories/immich-hidden-person-memories-patch.mjs
+        node /patches/symlinks/immich-symlinks-patch.mjs
         echo "Starting Immich..."
         exec start.sh "$@"
       - --

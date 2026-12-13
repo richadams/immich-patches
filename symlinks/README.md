@@ -18,14 +18,14 @@ Update your `docker-compose.yml` to mount the patch file and call it in an `entr
     working_dir: /usr/src/app
     volumes:
       # ...existing volumes...
-      - ./symlinks-patch.mjs:/patches/symlinks/immich-symlinks-patch.mjs:ro
+      - ./immich-symlinks-patch.mjs:/patches/immich-symlinks-patch.mjs:ro
     entrypoint:
       - /bin/sh
       - -c
       - |
         set -eu
         echo "Applying patches..."
-        node /patches/symlinks/immich-symlinks-patch.mjs
+        node /patches/immich-symlinks-patch.mjs
         echo "Starting Immich..."
         exec start.sh "$@"
       - --
