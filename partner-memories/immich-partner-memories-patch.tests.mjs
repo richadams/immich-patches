@@ -70,7 +70,7 @@ assert.doesNotMatch(
 console.log('[immich-partner-memories-tests] File content tests PASSED.');
 
 //////////////////////////////////////////////////////////////////////////////////////////
-// Validate the actual code paths.
+// Validate the actual code paths. This should validate the changes actually work.
 
 // Load the actual compiled Immich modules.
 const { MemoryService } = await import(pathToFileURL(memoryPath).href);

@@ -61,7 +61,7 @@ assert.ok(
 console.log('[immich-blank-descriptions-patch-test] File content tests PASSED.');
 
 //////////////////////////////////////////////////////////////////////////////////////////
-// Validate the actual code paths.
+// Validate the actual code paths. This should validate the changes actually work.
 
 // Helper function to use mock data and check the responses,etc.
 async function testDescriptionExtraction({

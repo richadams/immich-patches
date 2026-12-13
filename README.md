@@ -1,11 +1,11 @@
 # Immich Patches
 
-These are some custom patches for Immich to add back features that were removed, or to fix things that impacted me.
-
-I didn't want to deal with maintaining my own fork or relying on non-official images from others. I went down the route of adding scripts and putting them into my `docker-compose.yml` with a custom `entrypoint` instead. An idea I shamelessly stole from [this comment](https://github.com/immich-app/immich/discussions/11777#discussioncomment-15569820).
+_These are some custom patches for Immich to add back features that were removed, or to fix things that impacted me._
 
 > [!WARNING]
 > These are provided as-is. They worked for me, they might not for you. Consider ye warned.
+
+I didn't want to deal with maintaining my own fork so I went down the route of adding scripts into my `docker-compose.yml` with a custom `entrypoint` instead. An idea I shamelessly stole from [this comment](https://github.com/immich-app/immich/discussions/11777#discussioncomment-15569820).
 
 ## Patches
 
@@ -13,7 +13,7 @@ All the patches are idempotent (if you run them multiple times, it shouldn't cau
 
 ### Default Timezone Patch
 
-See [timezone-patch](timezone-patch).
+See [default-timezone](default-timezone).
 
 This reverts the change which made Immich treat files without an EXIF timezone as always being UTC. Previously it used local time, which made much more sense to me.
 
@@ -26,6 +26,12 @@ This adds back the partner memories feature, whereby assets you can view via par
 > [!WARNING]
 > This feature was removed by the Immich devs because it caused a mobile sync bug. The patch will re-introduce that bug! I am OK with that, you might not be.
 
+### Blank Descriptions Patch
+
+See [blank-descriptions](blank-descriptions).
+
+This makes it so that am embedded EXIF description of just whitespace characters doesn't override a decription from an XMP sidecar, something I was encountering with photos from my Sony a7 camera.
+
 ## Testing
 
 Tests are included for each patch (see the `test.sh` files), but **they're  tested against server version 3.4.2 only.** There are zero guarantees they'll work in other versions.
@@ -34,7 +40,7 @@ Tests are included for each patch (see the `test.sh` files), but **they're  test
 
 This is if you want all the patches. If you only care about specific ones, look at the README for the patch you want to see more streamlined instructions.
 
-1. Clone this repo to a `patches` directory in the same place you keep your `docker-compose.yml` file. It should look like this,
+1. Clone this repo to a `patches` directory in the same place you keep your `docker-compose.yml` file. It should look something like this,
 
 ```text
 ├── docker-compose.yml
@@ -44,7 +50,7 @@ This is if you want all the patches. If you only care about specific ones, look 
 │   └── upload
 ├── patches
 │   ├── partner-memories
-│   └── timezone
+│   └── default-timezone
 └── postgres
 ```
 
@@ -63,8 +69,9 @@ This is if you want all the patches. If you only care about specific ones, look 
       - |
         set -eu
         echo "Applying patches..."
-        node /patches/timezone/immich-timezone-patch.mjs
+        node /patches/default-timezone/immich-default-timezone-patch.mjs
         node /patches/partner-memories/immich-partner-memories-patch.mjs
+        node /patches/blank-descriptions/immich-blank-descriptions-patch.mjs
         echo "Starting Immich..."
         exec start.sh "$@"
       - --

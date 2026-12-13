@@ -1,4 +1,3 @@
-
 /*
 This patch fixes description fallback when an EXIF ImageDescription contains
 only whitespace, preventing it from taking precedence over a valid XMP sidecar
@@ -38,20 +37,17 @@ const originalDescription =
 const patchedDescription =
   "description: String(exifTags.ImageDescription || '').trim() || String(exifTags.Description || '').trim(),";
 
-
 // Detect if already patched.
 if (metadata.includes(patchedDescription)) {
   // Verify the original expression is no longer present.
   if (metadata.includes(originalDescription)) {
-    throw new Error(
-      'Expression exists alongside original expression; refusing to start.',
-    );
+    throw new Error('Original code still exists; refusing to start.');
   }
 
-  // Verify the patched expression exists exactly once.
+  // Verify the patched expression exists exactly once (i.e. a single split)
   const count = metadata.split(patchedDescription).length - 1;
   if (count !== 1) {
-    throw new Error(`Expected exactly one match, found ${count}`);
+    throw new Error(`Expected exactly one occurrence of patched code, found ${count}`);
   }
 
   console.log('[immich-blank-descriptions-patch] Patch already applied. Nothing to do.');

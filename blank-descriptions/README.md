@@ -4,26 +4,6 @@ This patch makes it so that an embedded description of just whitespace character
 
 My Sony a7 camera embeds an `ImageDescription` of 31 blank spaces into EXIF metadata (why?!?!). When I add descriptions in my photo management tool, it does so in an XMP sidecar. Immich ends up showing a blank description in this scenario, rather than the value from the sidecar.
 
-## What?
-
-It changes [this line](https://github.com/immich-app/immich/blob/b6b4b80df113656bfa4872cab31c7319e89438a9/server/src/services/metadata.service.ts#L308) from this,
-
-```javascript
-description: String(exifTags.ImageDescription || exifTags.Description || '').trim(),
-```
-
-to this,
-
-```javascript
-description: String(exifTags.ImageDescription || '').trim() || String(exifTags.Description || '').trim(),
-```
-
-In the case of my Sony camera what was happening was that `ImageDescription` had 31 spaces (considerd truthy), which was being selected and them trimmed to nothing. The `exif.Description` (from the sidecar) never got considered.
-
-In the patched version the `ImageDescription` gets trimmed to an empty string (non-truthy) before being considered, so then `Description` is given a chance to pass through.
-
-I don't know if this has any other side effects, but it worked to solve my particular problem.
-
 ## Usage
 
 Update your `docker-compose.yml` to mount the patch file and call it in an `entrypoint`.
@@ -56,3 +36,23 @@ Then apply the changes with `docker compose up -d`.
 Run [test.sh](test.sh).
 
 It'll launch a temporary standalone container using the official 3.4.2 server image, run the patch and tests, then remove the container once execution finishes.
+
+## More Details
+
+Specifically, this patch changes [this line](https://github.com/immich-app/immich/blob/b6b4b80df113656bfa4872cab31c7319e89438a9/server/src/services/metadata.service.ts#L308) from this,
+
+```javascript
+description: String(exifTags.ImageDescription || exifTags.Description || '').trim(),
+```
+
+to this,
+
+```javascript
+description: String(exifTags.ImageDescription || '').trim() || String(exifTags.Description || '').trim(),
+```
+
+In the case of my Sony camera what was happening was that `ImageDescription` had 31 spaces (considered truthy), which was being selected and them trimmed to nothing. The `exif.Description` (from the sidecar) never got considered.
+
+In the patched version the `ImageDescription` gets trimmed to an empty string (non-truthy) before being considered, so then `Description` is given a chance to pass through.
+
+I don't know if this has any other side effects, but it worked to solve my particular problem.

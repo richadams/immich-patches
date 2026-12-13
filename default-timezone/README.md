@@ -17,14 +17,14 @@ Update your `docker-compose.yml` to mount the patch file and call it in an `entr
     working_dir: /usr/src/app
     volumes:
       # ...existing volumes...
-      - ./immich-timezone-patch.mjs:/patches/timezone/immich-timezone-patch.mjs:ro
+      - ./immich-default-timezone-patch.mjs:/patches/default-timezone/immich-default-timezone-patch.mjs:ro
     entrypoint:
       - /bin/sh
       - -c
       - |
         set -eu
         echo "Applying patches..."
-        node /patches/timezone/immich-timezone-patch.mjs
+        node /patches/default-timezone/immich-default-timezone-patch.mjs
         echo "Starting Immich..."
         exec start.sh "$@"
       - --
