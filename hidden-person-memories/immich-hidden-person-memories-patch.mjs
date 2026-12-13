@@ -25,98 +25,33 @@ function replaceExactly(source, original, replacement, label) {
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// Markers for where I'll be patching.
-const searchMethodMarker = 'search(ownerId, dto) {';
-const personAssetsMethodMarker = 'personAssets(ownerId, personGroupId) {';
-const assetJoinMarker = ".whereRef('memory_asset.memoriesId', '=', 'memory.id')";
-const assetOrderMarker = ".orderBy('asset.fileCreatedAt', 'asc')";
-const deletedAtMarker = ".where('asset.deletedAt', 'is', null)";
+// The specific part of the query we're going to remove.
+const hiddenPersonFilter = `.where((eb) => eb.not(eb.exists(eb
+            .selectFrom('asset_face')
+            .innerJoin('person', (join) => join
+            .onRef('person.personGroupId', '=', 'asset_face.personGroupId')
+            .onRef('person.ownerId', '=', 'asset.ownerId'))
+            .select((eb) => eb.val(1).as('one'))
+            .whereRef('asset_face.assetId', '=', 'asset.id')
+            .where('person.isHidden', '=', true))))`;
 
-// Locate the search method so we don't accidentally match another query.
-const searchMethodIndex = repository.indexOf(searchMethodMarker);
-if (
-  searchMethodIndex === -1 ||
-  repository.indexOf(searchMethodMarker, searchMethodIndex + 1) !== -1
-) {
-  throw new Error('Expected exactly one memory search method.');
-}
-
-// Use the next method as the end boundary.
-const nextMethodIndex = repository.indexOf(
-  personAssetsMethodMarker,
-  searchMethodIndex + searchMethodMarker.length,
-);
-if (nextMethodIndex === -1) {
-  throw new Error('Could not locate the end of the memory search method.');
-}
-
-const searchMethod = repository.slice(searchMethodIndex, nextMethodIndex);
-
-// Sanity check: Should only be one asset query within search().
-const assetJoinIndexInMethod = searchMethod.indexOf(assetJoinMarker);
-if (
-  assetJoinIndexInMethod === -1 ||
-  searchMethod.indexOf(assetJoinMarker, assetJoinIndexInMethod + 1) !== -1
-) {
-  throw new Error('Expected exactly one memory asset query in search().');
-}
-
-// Sanity check: Locate the asset ordering clause within that query.
-const assetOrderIndexInMethod = searchMethod.indexOf(
-  assetOrderMarker,
-  assetJoinIndexInMethod + assetJoinMarker.length,
-);
-if (
-  assetOrderIndexInMethod === -1 ||
-  searchMethod.indexOf(assetOrderMarker, assetOrderIndexInMethod + 1) !== -1
-) {
-  throw new Error('Expected exactly one memory asset ordering clause in search().');
-}
-
-// Convert the positions back to offsets in the full file.
-const assetJoinIndex = searchMethodIndex + assetJoinIndexInMethod;
-const assetOrderIndex = searchMethodIndex + assetOrderIndexInMethod;
-
-// Find the filter within the memory asset query.
-const filterStart = repository.indexOf('.where((eb) =>', assetJoinIndex + assetJoinMarker.length);
-const orderLineStart = repository.lastIndexOf('\n', assetOrderIndex) + 1;
-
-// If the filter is already gone. Verify the expected query structure remains.
-if (filterStart === -1 || filterStart >= orderLineStart) {
-  const deletedAtIndex = repository.lastIndexOf(deletedAtMarker, orderLineStart);
-
-  if (
-    deletedAtIndex < assetJoinIndex ||
-    repository.slice(deletedAtIndex + deletedAtMarker.length, orderLineStart).trim() !== ''
-  ) {
-    throw new Error('Unexpected source state; refusing to start.');
+// Detect if already patched.
+if (!repository.includes(hiddenPersonFilter)) {
+  // Verify there's no 'person.isHidden' anywhere in the file.
+  // If the filter updates in future to not match above, I want to know.
+  if (repository.includes("person.isHidden")) {
+    throw new Error('Hidden person filter still exists, but patch trigger did not match; refusing to start.');
   }
 
-  console.log('[immich-hidden-person-memories-patch] Patch already applied. Nothing to do.');
+  console.log('[immich-blank-descriptions-patch] Patch already applied. Nothing to do.');
 
-// Otherwise, let's patch!
+// Otherwise, apply the patch.
 } else {
-  const filterLineStart = repository.lastIndexOf('\n', filterStart) + 1;
-  const hiddenPersonFilter = repository.slice(filterLineStart, orderLineStart);
-
-  // Verify that this is the expected filter before removing it.
-  const expectedFragments = [
-    ".selectFrom('asset_face')",
-    ".innerJoin('person'",
-    ".whereRef('asset_face.assetId', '=', 'asset.id')",
-    ".where('person.isHidden', '=', true)",
-  ];
-
-  if (!expectedFragments.every((fragment) => hiddenPersonFilter.includes(fragment))) {
-    throw new Error('Found unexpected filter; refusing to patch.');
-  }
-
-  // If we get to here, we're good to patch.
   repository = replaceExactly(
     repository,
     hiddenPersonFilter,
     '',
-    'Memory repository hidden person filter',
+    'Memory repository hidden-person filter',
   );
 
   await writeFile(repositoryPath, repository);
