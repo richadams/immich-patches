@@ -1,12 +1,17 @@
 # Immich Symlinks Patch
 
-This patch adds back symlink following.
+_This patch adds back symlink following for external libraries._
 
-* Issue: https://github.com/immich-app/immich/pull/32614
-* Discussion: https://github.com/immich-app/immich/discussions/33245
+## Why?
 
-> [!WARNING]
-> Symlink support was removed due to a [security advisory](https://github.com/immich-app/immich/security/advisories/GHSA-wp5v-5wj6-j2fh). The vuln relies on untrusted write access to external library paths, which isn't applicable in my environment. But it might be for yours! Make sure you are very OK with the security implications before applying this patch.
+Immich [removed symlink following in v3.4.0](https://github.com/immich-app/immich/pull/32614) due to a [security advisory](https://github.com/immich-app/immich/security/advisories/GHSA-wp5v-5wj6-j2fh).
+
+I use symlinks in my external libraries, and am fine with the security implications within my environment.
+
+While there is a [feature request](https://github.com/immich-app/immich/discussions/33245) to add back the functionality in a way that still resolves the security issue, I didn't want to wait.
+
+> [!CAUTION]
+> Symlink support was removed due to a [security advisory](https://github.com/immich-app/immich/security/advisories/GHSA-wp5v-5wj6-j2fh). The vuln relies on untrusted write access to external library paths. While this isn't applicable in my environment, it might be for yours! Make sure you are **very OK** with the security implications before applying this patch.
 
 ## Usage
 
@@ -39,4 +44,10 @@ Then apply the changes with `docker compose up -d`.
 
 Run [test.sh](test.sh).
 
-It'll launch a temporary standalone container using the official 3.4.2 server image, run the patch and tests, then remove the container once execution finishes.
+You can optionally pass in a server version to test against. It will default to 3.4.2 if you don't specify one.
+
+```bash
+./test.sh 4.0.0-rc.3
+```
+
+The script will launch a temporary standalone container using the official server image for the version you chose, run the patch and tests, then remove the container once execution finishes. It will error out immediately if there are any problems.

@@ -1,6 +1,8 @@
 # Immich Blank Descriptions Patch
 
-This patch makes it so that an embedded description of just whitespace characters doesn't override one from an XMP sidecar that has actual content.
+_This patch makes it so that an embedded description of just whitespace characters doesn't override one from an XMP sidecar that has actual content._
+
+## Why?
 
 My Sony a7 camera embeds an `ImageDescription` of 31 blank spaces into EXIF metadata (why?!?!). When I add descriptions in my photo management tool, it does so in an XMP sidecar. Immich ends up showing a blank description in this scenario, rather than the value from the sidecar.
 
@@ -35,9 +37,15 @@ Then apply the changes with `docker compose up -d`.
 
 Run [test.sh](test.sh).
 
-It'll launch a temporary standalone container using the official 3.4.2 server image, run the patch and tests, then remove the container once execution finishes.
+You can optionally pass in a server version to test against. It will default to 3.4.2 if you don't specify one.
 
-## More Details
+```bash
+./test.sh 4.0.0-rc.3
+```
+
+The script will launch a temporary standalone container using the official server image for the version you chose, run the patch and tests, then remove the container once execution finishes. It will error out immediately if there are any problems.
+
+## More Notes
 
 Specifically, this patch changes [this line](https://github.com/immich-app/immich/blob/b6b4b80df113656bfa4872cab31c7319e89438a9/server/src/services/metadata.service.ts#L308) from this,
 
@@ -53,6 +61,6 @@ description: String(exifTags.ImageDescription || '').trim() || String(exifTags.D
 
 In the case of my Sony camera what was happening was that `ImageDescription` had 31 spaces (considered truthy), which was being selected and them trimmed to nothing. The `exif.Description` (from the sidecar) never got considered.
 
-In the patched version the `ImageDescription` gets trimmed to an empty string (non-truthy) before being considered, so then `Description` is given a chance to pass through.
+In the patched version the `ImageDescription` gets trimmed to an empty string (non-truthy) _before_ being considered, so then `Description` is given a chance to pass through.
 
-I don't know if this has any other side effects, but it worked to solve my particular problem.
+I don't know if this has any other side effects, but it worked to solve my particular problem. YMMV.

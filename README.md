@@ -1,13 +1,13 @@
 # Immich Patches
 
-_These are some custom patches for Immich to add back features that were removed, or to fix things that impacted me._
+_Some custom patches for Immich to add back features that were removed, or to fix things that impacted me._
+
+I didn't want to deal with maintaining my own fork or using custom images, so I went down the route of adding scripts into `docker-compose.yml` with a custom `entrypoint` instead. An idea I shamelessly stole from [this comment](https://github.com/immich-app/immich/discussions/11777#discussioncomment-15569820).
+
+These are specific to how I use Immich, but I figured other folks might find them useful. If nothing else, it's a decent example of how to patch in a relatively safe way for folks who want to patch other things.
 
 > [!WARNING]
 > These are provided as-is. They worked for me, they might not for you. Consider ye warned.
-
-I didn't want to deal with maintaining my own fork so I went down the route of adding scripts into my `docker-compose.yml` with a custom `entrypoint` instead. An idea I shamelessly stole from [this comment](https://github.com/immich-app/immich/discussions/11777#discussioncomment-15569820).
-
-These are specific to how I use Immich, but I figured other folks might find them useful. If nothing else, it's a decent example of how to patch in a relatively safe way for folks who want to patch other things.
 
 ## Patches
 
@@ -25,7 +25,7 @@ See [partner-memories](partner-memories).
 
 This adds back the partner memories feature, whereby assets you can view via partner sharing will also appear in your memories. This was a core feature for my family, so something I wanted to keep.
 
-> [!WARNING]
+> [!CAUTION]
 > This feature was removed by the Immich devs because it caused a mobile sync bug. The patch will re-introduce that bug! I am OK with that, you might not be.
 
 ### Blank Descriptions Patch
@@ -53,9 +53,19 @@ This reverts the change which removed symlink following support. I use symlinks 
 
 Tests are included for each patch (see the `test.sh` files), but **they're  tested against server version 3.4.2 only.** There are zero guarantees they'll work in other versions.
 
+There is also a `test-all.sh` file that will just run all of the individual patch tests in sequence.
+
+In either case, you can pass a version number to the scripts to test against future releases. If no version is specified, they'll default to 3.4.2.
+
+So if you want to test all the patches against 3.4.3 for example,
+
+```bash
+./test-all.sh 3.4.3
+```
+
 ## Usage
 
-This is if you want all the patches. If you only care about specific ones, look at the README for the patch you want to see more streamlined instructions.
+Basically you want to mount the patch file(s) into your container, then use a custom `entrypoint` to call the patch(es) before starting the server.
 
 1. Clone this repo to a `patches` directory in the same place you keep your `docker-compose.yml` file. It should look something like this,
 
@@ -71,7 +81,7 @@ This is if you want all the patches. If you only care about specific ones, look 
 └── postgres
 ```
 
-2. Edit your `docker-compose.yml` to mount the `patches` path and call the specific patch(es) you want in a custom `entrypoint` section.
+2. Edit your `docker-compose.yml` to mount the `patches` path and call the specific patch(es) you want in a custom `entrypoint` section. They have no specific ordering and work independently of each other.
 
 ```yaml
   immich-server:

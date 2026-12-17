@@ -1,14 +1,17 @@
 # Immich Partner Memories Patch
 
-This patch adds back partner memories.
+_This patch adds back partner memories._
 
-* Issue: https://github.com/immich-app/immich/pull/24151
-* Discussion: https://github.com/immich-app/immich/discussions/26298
+## Why?
 
-Immich removed the feature that showed memories for partner shared assets, as it caused a bug in mobile syncing. I don't use mobile syncing, but do heavily rely on partner sharing, so I wanted the feature back.
+Immich [removed the partner memories feature in v2.4](https://github.com/immich-app/immich/pull/24151), which showed memories for partner shared assets.
 
-> [!WARNING]
-> This patch will re-introduce the mobile sync bug! I am OK with that, you might not be. Consider ye warned.
+It was removed as it was [causing a bug in mobile syncing](https://github.com/immich-app/immich/discussions/26298), with the intention of adding it back in a future release.
+
+I don't use mobile syncing, but do heavily rely on partner sharing as a core feature for my family, so I wanted to add the feature back.
+
+> [!CAUTION]
+> This patch will re-introduce a mobile sync bug! I am OK with that, you might not be. Consider ye warned.
 
 ## Usage
 
@@ -41,4 +44,10 @@ Then apply the changes with `docker compose up -d`.
 
 Run [test.sh](test.sh).
 
-It'll launch a temporary standalone container using the official 3.4.2 server image, run the patch and tests, then remove the container once execution finishes.
+You can optionally pass in a server version to test against. It will default to 3.4.2 if you don't specify one.
+
+```bash
+./test.sh 4.0.0-rc.3
+```
+
+The script will launch a temporary standalone container using the official server image for the version you chose, run the patch and tests, then remove the container once execution finishes. It will error out immediately if there are any problems.

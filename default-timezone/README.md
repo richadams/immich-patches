@@ -1,11 +1,16 @@
 # Immich Default Timezone Patch
 
-This patch reverses the regression in default timezone handling that causes Immich to hardcode any unknown timezone to UTC instead of local time.
+_This patch reverses the regression in default timezone handling that causes Immich to hardcode any unknown timezone to UTC instead of local time._
 
-* Issue: https://github.com/immich-app/immich/pull/23561
-* Discussion: https://github.com/immich-app/immich/discussions/24116
+## Why?
 
-Immich previously allowed setting the `TZ` environment variable to specify the default for when EXIF didn't have timezone metadata. That behavior was changed to hardcode UTC instead, which broke timeline ordering for old photos whenever I refreshed metadata. The recommended "solution" was to manually add timezone data to every photo without it. Patching the server was an easier path than editing 100,000+ archival photos.
+Immich previously allowed setting the `TZ` environment variable to specify the default for when EXIF didn't have timezone metadata.
+
+That behavior was [changed in v2.3.0 to hardcode UTC instead](https://github.com/immich-app/immich/pull/23561). This broke timeline ordering for old photos whenever I refreshed metadata, and for any new photos on cameras that don't store timezone metadata.
+
+The [recommended "solution"](https://github.com/immich-app/immich/discussions/24116) was to manually add timezone data to every photo.
+
+Patching the server to restore the old behavior was an easier path for me than editing 100,000+ archival photos. Allowing the user to define the default makes way more sense to me than arbitrarily dictating UTC 🤷‍♂️
 
 ## Usage
 
@@ -38,4 +43,10 @@ Then apply the changes with `docker compose up -d`.
 
 Run [test.sh](test.sh).
 
-It'll launch a temporary standalone container using the official 3.4.2 server image, run the patch and tests, then remove the container once execution finishes.
+You can optionally pass in a server version to test against. It will default to 3.4.2 if you don't specify one.
+
+```bash
+./test.sh 4.0.0-rc.3
+```
+
+The script will launch a temporary standalone container using the official server image for the version you chose, run the patch and tests, then remove the container once execution finishes. It will error out immediately if there are any problems.
