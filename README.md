@@ -76,7 +76,7 @@ This is if you want all the patches. If you only care about specific ones, look 
 ```yaml
   immich-server:
     container_name: immich_server
-    working_dir: /usr/src/app
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
     volumes:
       # ...existing volumes...
       - ./patches:/patches:ro

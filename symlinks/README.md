@@ -15,7 +15,7 @@ Update your `docker-compose.yml` to mount the patch file and call it in an `entr
 ```yaml
   immich-server:
     container_name: immich_server
-    working_dir: /usr/src/app
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
     volumes:
       # ...existing volumes...
       - ./immich-symlinks-patch.mjs:/patches/immich-symlinks-patch.mjs:ro
