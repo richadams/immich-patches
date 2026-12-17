@@ -46,7 +46,7 @@ See [symlinks](symlinks).
 
 This reverts the change which removed symlink following support. I use symlinks in my external libraries, so wanted to add back support.
 
-> [!WARNING]
+> [!CAUTION]
 > This patch will re-introduce the [security issue](https://github.com/immich-app/immich/security/advisories/GHSA-wp5v-5wj6-j2fh) that caused support to be removed in the first place. Make sure you are very OK with that before applying.
 
 ## Testing
