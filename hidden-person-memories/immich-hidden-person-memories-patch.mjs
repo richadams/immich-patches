@@ -25,13 +25,16 @@ function replaceExactly(source, original, replacement, label) {
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
+// v4 changed from .val to .lit as part of the postgres updates. This supports both.
+const literalMethod = repository.includes('.lit(1).as(\'one\')') ? 'lit' : 'val';
+
 // The specific part of the query we're going to remove.
 const hiddenPersonFilter = `.where((eb) => eb.not(eb.exists(eb
             .selectFrom('asset_face')
             .innerJoin('person', (join) => join
             .onRef('person.personGroupId', '=', 'asset_face.personGroupId')
             .onRef('person.ownerId', '=', 'asset.ownerId'))
-            .select((eb) => eb.val(1).as('one'))
+            .select((eb) => eb.${literalMethod}(1).as('one'))
             .whereRef('asset_face.assetId', '=', 'asset.id')
             .where('person.isHidden', '=', true))))`;
 
