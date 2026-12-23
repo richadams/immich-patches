@@ -9,9 +9,20 @@ These are specific to how I use Immich, but I figured other folks might find the
 > [!WARNING]
 > These are provided as-is. They worked for me, they might not for you. Consider ye warned.
 
+## Table of Contents
+
+- [Patches](#patches)
+  - [Default Timezone Patch](#default-timezone-patch)
+  - [Partner Memories Patch](#partner-memories-patch)
+  - [Blank Descriptions Patch](#blank-descriptions-patch)
+  - [Hidden People Memories Patch](#hidden-people-memories-patch)
+  - [Symlinks Patch](#symlinks-patch)
+- [Testing](#testing)
+- [Usage](#usage)
+
 ## Patches
 
-All the patches are idempotent (if you run them multiple times, it shouldn't cause issues), and will bail out if something isn't right (to avoid starting up in an unexpected state).
+All the patches are independent (can mix and match them, and run them in any order), idempotent (if you run them multiple times, it shouldn't cause issues), and will bail out if something isn't right (to avoid starting up in an unexpected state).
 
 ### Default Timezone Patch
 

@@ -13,6 +13,9 @@ While there is a [feature request](https://github.com/immich-app/immich/discussi
 > [!CAUTION]
 > Symlink support was removed due to a [security advisory](https://github.com/immich-app/immich/security/advisories/GHSA-wp5v-5wj6-j2fh). The vuln relies on untrusted write access to external library paths. While this isn't applicable in my environment, it might be for yours! Make sure you are **very OK** with the security implications before applying this patch.
 
+> [!WARNING]
+> This patch is unlikely to work for later versions of Immich as v4.0.0 introduced new library scanning code. A better more long-term solution is probably to add the symlinked diredtories as bind mounts in your Docker compose file.
+
 ## Usage
 
 Update your `docker-compose.yml` to mount the patch file and call it in an `entrypoint`.
